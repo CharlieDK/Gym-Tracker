@@ -31,17 +31,31 @@ try{
   await cdp('Page.enable');await cdp('ServiceWorker.enable');await cdp('Emulation.setDeviceMetricsOverride',{width:393,height:852,deviceScaleFactor:1,mobile:true});await cdp('Page.navigate',{url});await wait(`document.querySelector('h1')?.textContent==='Tu entrenamiento'`);
   const fits=()=>evaluate(`document.documentElement.scrollWidth<=window.innerWidth`);assert.ok(await fits(),'Mobile home fits viewport');
   await click('[data-nav=routines]');await click('[data-action=new-routine]');await change('#routine-name','Día A');
-  await evaluate(`(()=>{const e=document.querySelector('#routine-add');e.selectedIndex=1;e.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+  await click('#routine-picker summary');
+  assert.ok(await evaluate(`['upper','lower','core'].every(x=>document.querySelector('#routine-picker .exercise-group.'+x))`),'Exercise groups available');
+  await click('#routine-picker [data-region=lower]');assert.equal(await evaluate(`document.querySelector('#routine-picker .exercise-group.upper').hidden`),true);assert.equal(await evaluate(`document.querySelector('#routine-picker .exercise-group.lower').hidden`),false);
+  await click('#routine-picker [data-region=all]');
+  await evaluate(`Array.from(document.querySelectorAll('#routine-picker .pick-row')).find(x=>x.textContent.includes('Press de banca')).click()`);
+  assert.ok(await evaluate(`document.querySelector('.routine-order .region-tag.upper')!==null`),'Added exercise has category tag');
   await click('#modal button[type=submit]');await wait(`document.body.innerText.includes('Día A')`);
   await click('[data-action=start-routine]');await wait(`document.querySelector('h1')?.textContent==='Día A'`);assert.ok(await fits(),'Mobile training fits viewport');
   await change('[data-field=weight][data-s="0"]','20');await change('[data-field=reps][data-s="0"]','12');await click('[data-action=toggle-set][data-s="0"]');
   assert.equal(await evaluate(`document.querySelector('#set-count').textContent`),'1 series registradas');
+  await wait(`wakeLock!==null || wakeNotice.length>0`);
+  console.log('Wake lock:',await evaluate(`wakeLock&&!wakeLock.released?'granted':wakeNotice`));
+  // Verify exact countdown signal order without waiting 90 seconds.
+  const sounds=await evaluate(`(()=>{const orig=playTone, tones=[];playTone=(frequency,duration,offset=0)=>tones.push([frequency,offset]);clearInterval(timerHandle);lastTimerSec=11;for(const sec of [10,10,9,3,3,2,1,0,0]){timerEnd=Date.now()+sec*1000;updateTimer();}playTone=orig;stopTimer();return tones;})()`);
+  assert.deepEqual(sounds,[[620,0],[940,0],[940,0],[940,0],[740,0],[940,.23],[1175,.46]],'Countdown and completion cues');
+  await click('[data-nav=settings]');assert.ok(await evaluate(`document.querySelector('#keep-screen').checked`));
+  await click('#keep-screen');await wait(`!wakeLock&&!wakePending`);assert.equal(await evaluate(`state.settings.keepScreen`),false);
+  await click('#keep-screen');assert.equal(await evaluate(`state.settings.keepScreen`),true);
+  await click('[data-nav=today]');await click('[data-action=resume]');
   // Reload proves draft persistence.
   await sleep(250);await cdp('Page.reload');await wait(`document.querySelector('[data-action=resume]')!==null`);await click('[data-action=resume]');
   assert.equal(await evaluate(`document.querySelector('[data-field=weight][data-s="0"]').value`),'20');
   await evaluate(`window.confirm=()=>true`);await click('[data-action=finish]');await wait(`document.querySelector('h1')?.textContent==='Historial'`);
   await click('[data-nav=progress]');assert.ok(await evaluate(`document.body.innerText.includes('20 kg')`));assert.equal(await evaluate(`document.querySelectorAll('.chart .point').length`),1);assert.ok(await fits(),'Mobile graph fits viewport');
-  assert.ok(await evaluate(`validateImport(JSON.parse(JSON.stringify(state)))`),'Exported state validates');assert.equal(await evaluate(`validateImport({version:1})`),false);
+  assert.ok(await evaluate(`validateImport(JSON.parse(JSON.stringify(state)))`),'Exported state validates');assert.ok(await evaluate(`(()=>{const old=JSON.parse(JSON.stringify(state));delete old.settings.keepScreen;old.exercises.forEach(e=>delete e.region);return validateImport(old)})()`),'v1.0 backups remain valid');assert.equal(await evaluate(`validateImport({version:1})`),false);
   await click('[data-nav=routines]');await click('[data-action=start-routine]');assert.equal(await evaluate(`document.querySelector('[data-field=weight][data-s="0"]').value`),'20');
   await click('[data-action=cancel-draft]');await wait(`document.querySelector('h1')?.textContent==='Tu entrenamiento'`);
   console.log('PASS: routine creation, session registration, draft persistence, history, progression, previous weight');
