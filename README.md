@@ -12,19 +12,6 @@ python -m http.server 8000
 
 Abre `http://localhost:8000` en el navegador. No abras directamente `index.html` con `file://`: el funcionamiento offline necesita HTTP en localhost o HTTPS.
 
-## Publicar en GitHub Pages
-
-Repositorio: [CharlieDK/Gym-Tracker](https://github.com/CharlieDK/Gym-Tracker).
-
-1. En GitHub, utiliza **Add file > Upload files** (o **uploading an existing file** si el repositorio está vacío). No necesitas instalar Git para este método.
-2. Sube `index.html`, `styles.css`, `app.js`, `sw.js`, `manifest.webmanifest`, `.nojekyll`, `.gitignore`, `README.md` y la carpeta `icons/`. La carpeta `tests/` contiene pruebas de desarrollo y es opcional para publicar la app. `index.html` debe quedar en la raíz del repositorio.
-3. Pulsa **Commit changes** en la rama `main`.
-4. En **Settings > Pages**, elige **Deploy from a branch**, selecciona `main` y `/ (root)`, y guarda.
-5. Cuando GitHub termine de desplegar, abre la URL de Pages: `https://charliedk.github.io/Gym-Tracker/`.
-6. En el iPhone abre esa URL en Safari > Compartir > Añadir a pantalla de inicio. Abre la app desde su icono al menos una vez con conexión.
-
-No subas archivos de copia de seguridad JSON: contienen tu historial personal y se guardan fuera del repositorio.
-
 ## Funcionalidad
 
 - Biblioteca editable de ejercicios, agrupados por color y zona corporal (archivar conserva el historial).
