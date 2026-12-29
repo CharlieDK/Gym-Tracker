@@ -1,6 +1,6 @@
 # Charlie DK — Gym Tracker
 
-PWA personal para registrar entrenamientos, pensada para iPhone y también compatible con navegadores de escritorio. Versión 1.1.0.
+PWA personal para registrar entrenamientos, pensada para iPhone y también compatible con navegadores de escritorio. Versión 1.2.0.
 
 ## Probar en Windows
 
@@ -11,6 +11,19 @@ python -m http.server 8000
 ```
 
 Abre `http://localhost:8000` en el navegador. No abras directamente `index.html` con `file://`: el funcionamiento offline necesita HTTP en localhost o HTTPS.
+
+## Publicar en GitHub Pages
+
+Repositorio: [CharlieDK/Gym-Tracker](https://github.com/CharlieDK/Gym-Tracker).
+
+1. En GitHub, utiliza **Add file > Upload files** (o **uploading an existing file** si el repositorio está vacío). No necesitas instalar Git para este método.
+2. Sube `index.html`, `styles.css`, `app.js`, `sw.js`, `manifest.webmanifest`, `.nojekyll`, `.gitignore`, `README.md` y las carpetas `icons/` y `assets/` (incluye la fotografía `hero.webp`). La carpeta `tests/` contiene pruebas de desarrollo y es opcional para publicar la app. `index.html` debe quedar en la raíz del repositorio.
+3. Pulsa **Commit changes** en la rama `main`.
+4. En **Settings > Pages**, elige **Deploy from a branch**, selecciona `main` y `/ (root)`, y guarda.
+5. Cuando GitHub termine de desplegar, abre la URL de Pages: `https://charliedk.github.io/Gym-Tracker/`.
+6. En el iPhone abre esa URL en Safari > Compartir > Añadir a pantalla de inicio. Abre la app desde su icono al menos una vez con conexión.
+
+No subas archivos de copia de seguridad JSON: contienen tu historial personal y se guardan fuera del repositorio.
 
 ## Funcionalidad
 
@@ -23,6 +36,13 @@ Abre `http://localhost:8000` en el navegador. No abras directamente `index.html`
 - Opción para mantener la pantalla encendida durante el entrenamiento o descanso mediante Screen Wake Lock API.
 - Datos locales en IndexedDB, borrador persistente, importación y exportación JSON.
 - Service worker para uso sin conexión tras la primera carga online completa.
+
+## Interfaz y navegación
+
+- Cabecera compacta, contenido central desplazable y barra inferior persistente; la fotografía de Inicio se desplaza junto con su contenido.
+- Durante un entrenamiento, la barra principal se sustituye por Inicio y Guardar entrenamiento. El temporizador ocupa su propia región inferior sin tapar series; cada serie se completa con su botón junto al peso y las repeticiones.
+- La posición de desplazamiento se conserva al volver a una pantalla durante la sesión de uso. Los modales tienen su propio desplazamiento, con acciones accesibles.
+- Diseño oscuro de alto contraste, superficies de vidrio, áreas seguras de iOS, tamaños táctiles y soporte para movimiento reducido.
 
 ## Copias de seguridad y conservación de datos
 
@@ -42,7 +62,33 @@ El temporizador no garantiza aviso con la app suspendida o el teléfono bloquead
 
 La app no necesita dependencias, APIs externas ni datos de usuario en el repositorio.
 
+## Validación antes de publicar
+
+Para ejecutar las pruebas automáticas de escritorio con Node.js y Chrome instalado:
+
+```powershell
+node tests/smoke.mjs
+```
+
+Las pruebas comprueban rutinas, borradores, historial, progresión, señales del temporizador, recarga offline y arquitectura de scroll en Chromium con viewport móvil simulado. No sustituyen las pruebas de Safari en un dispositivo real.
+
+En Safari del iPhone y también desde el icono instalado en la pantalla de inicio:
+
+- Exporta primero una copia JSON de tus datos.
+- Desplaza la biblioteca hasta el final: la navegación debe permanecer estable y el último ejercicio debe verse por completo.
+- Abre una rutina larga, introduce peso y repeticiones con el teclado numérico, cierra el teclado y comprueba que no hay saltos ni campos tapados.
+- Completa una serie y desplázate durante el descanso: el temporizador y las acciones deben seguir accesibles. Comprueba los avisos acústicos y la pantalla activa.
+- Vuelve a Inicio, reanuda el borrador y abre/cierra un modal. Comprueba cambios de orientación y áreas seguras superior e inferior.
+- Verifica que tus rutinas, registros y ajustes anteriores siguen disponibles después de actualizar a 1.2.0.
+
 ## Historial de versiones
+
+### v1.2.0
+
+- Rediseño visual oscuro de rendimiento deportivo, fotografía original optimizada y navegación translúcida.
+- Shell de tres regiones, scroll central, controles persistentes de entrenamiento y temporizador independiente del contenido.
+- Adaptación al viewport dinámico, áreas seguras, modales y gestión del teclado mediante Visual Viewport cuando está disponible.
+- Compatibilidad con los datos anteriores sin migración del esquema, y caché offline actualizada.
 
 ### v1.1.0
 
